@@ -1,0 +1,14 @@
+{
+  "name": "avatar-lab",
+  "version": "3.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node tests/mic.mjs && node tests/player-mic.mjs && node tests/parity.mjs && node tests/render.mjs"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "0.1.100",
+    "lucide": "1.91.0"
+  }
+}

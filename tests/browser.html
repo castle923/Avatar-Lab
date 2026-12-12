@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8">
+<title>Avatar Lab · 브라우저 렌더링 검사</title>
+<style>body{background:#101820;color:#eef;font:16px system-ui}iframe,canvas{width:260px;height:260px;border:none;vertical-align:middle;margin-right:20px}</style>
+<h1>Avatar Lab</h1><p id="state">검사 준비</p>
+<iframe title="HTML 검사"></iframe><canvas width="260" height="260"></canvas><ol></ol>
+<script type="module">
+const models='kara shells strata geodesic columns orbits helix nebula cortex ribbon shards circuit membrane lattice fluid aura swarm companion lotus medusa morpho banyan tesseract knot duplex prism eclipse pulsar iris fennec'.split(' ');
+const state=document.querySelector('p'), frame=document.querySelector('iframe'), canvas=document.querySelector('canvas');
+const tick=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+function count(c){
+  const ctx=c.getContext('2d'),pixels=ctx.getImageData(0,0,c.width,c.height).data;
+  let total=0;
+  for(let i=3;i<pixels.length;i+=4)if(pixels[i]>40)total++;
+  if (total<80) throw Error('Empty image');
+  return total;
+}
+let success=0;
+const errors=[];
+window.addEventListener('error',event=>errors.push(event.message));
+for(const slug of models){
+  state.textContent=slug;
+  const li=document.createElement('li');document.querySelector('ol').append(li);
+  try{
+    await new Promise(resolve=>{frame.onload=resolve;frame.src='../models/'+slug+'.html'});
+    const html=frame.contentDocument.querySelector('canvas');
+    await tick();await tick();
+    const htmlPixels=count(html);
+    const {mountAvatar}=await import('../models/'+slug+'.mjs');
+    const avatar=mountAvatar(canvas,{mode:'thinking',labels:true});
+    await tick();await tick();
+    avatar.set({mode:'writing',motion:2,level:.8,layers:{state:.45,outputs:1}});
+    await tick();await tick();
+    const modulePixels=count(canvas);
+    avatar.destroy();
+    li.textContent=slug+' · HTML '+htmlPixels+' / JS '+modulePixels+' px';success+=2;
+  }catch(err){errors.push(slug+' '+err.message);li.textContent=errors.at(-1)}
+}
+state.textContent=success+' / '+(models.length*2)+' · '+(errors.length?errors.join(' · '):'PASS');
+frame.remove();
+</script></html>

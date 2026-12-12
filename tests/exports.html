@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>Avatar Lab · 내보내기 통합 검사</title>
+<style>
+body{background:#07121d;color:#ebf9ff;font:15px system-ui}
+#state{font-weight:700;color:#58e9dc}
+iframe{width:1060px;height:650px;border:0;position:absolute;left:0;top:0;transform:scale(.37);transform-origin:0 0}
+section{display:inline-block;width:395px;height:245px;position:relative}
+ol{columns:3}
+</style>
+<h2>저장소 · 단독 HTML · JS 연결 예제</h2>
+<p id="state">준비 중</p>
+<section><iframe title="저장소" id="lab"></iframe></section>
+<section><iframe title="단독 HTML" id="html"></iframe></section>
+<section><iframe title="모듈" id="module"></iframe></section>
+<p id="summary"></p><ol></ol>
+<script type="module">
+const one=id=>document.getElementById(id), message=one('state');
+const frame=()=>new Promise(r=>requestAnimationFrame(r));
+const load=(target,attr,value)=>new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>reject(Error('iframe load timeout')),10000);
+  target.onload=()=>{clearTimeout(timer);resolve(target.contentDocument)};
+  target[attr]=value;
+});
+const lab=await load(one('lab'),'src','../index.html');
+const find=key=>lab.querySelector(key);
+const click=selector=>find(selector).click();
+const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+const root=doc=>doc.getElementById('player').firstElementChild.shadowRoot;
+const style=lab.createElement('style');
+style.textContent='#hero{width:230px!important;height:230px!important}';
+lab.head.append(style);
+// 측정 캔버스를 따로 둬서 반복 읽기가 앱의 렌더링 방식에 영향을 주지 않도록 합니다.
+// 색이 거의 투명한 가장자리는 배경에 합성한 후 비교합니다.
+const probe=document.createElement('canvas');
+const ctx=probe.getContext('2d',{willReadFrequently:true,alpha:false});
+const pixels=canvas=>{
+  if(probe.width!==canvas.width||probe.height!==canvas.height){
+    probe.width=canvas.width;probe.height=canvas.height;
+  }
+  ctx.fillStyle='#060b12';
+  ctx.fillRect(0,0,probe.width,probe.height);
+  ctx.drawImage(canvas,0,0);
+  return ctx.getImageData(0,0,probe.width,probe.height).data;
+};
+const distance=(a,b)=>{
+  if(a.length!==b.length)return Infinity;
+  let total=0;
+  for(let i=0;i<a.length;i+=4)total+=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]);
+  return total/(a.length*.75);
+};
+let worst=0,repeat=0;
+const cases=[...lab.querySelectorAll('.tile')],errors=[];
+let success=0,same=0,controls=0;
+for(const [i,tile] of cases.entries()){
+  const li=document.createElement('li');
+  document.querySelector('ol').append(li);
+  message.textContent=(i+1)+' / '+cases.length+' · '+tile.innerText;
+  let url;
+  try {
+    tile.click();
+    click('[data-mode="'+['idle','listening','thinking','speaking','writing'][i%5]+'"]');
+    click('[data-motion="'+(1+i%3)+'"]');
+    for(const [id,value] of [['#custom','#ff8460'],['#speed','1.3']]){
+      const el=find(id);el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    if(i%2)click('#signals');
+    await frame();await frame();
+    if(find('#live').textContent==='LIVE')click('#play');
+    click('#getCode');
+    assert(find('#capsule').checked&&!find('#autoMic').checked,'defaults');
+    const exported=key=>{click('[data-type="'+key+'"]');return find('#code').textContent};
+    const h=exported('html'),code=exported('js'),name=find('#filename').textContent;
+    const example=exported('use');
+    assert(h.includes('"autoplay": false') && code.includes('"autoplay": false'),'pause state');
+    assert(h.includes('data:image/webp;base64,') && !h.includes('url(assets/'),'offline background');
+    const expected=pixels(find('#hero'));
+    assert(expected.some((v,i)=>i%4!==3 && v>60),'empty source');
+    url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+    // 테스트 중에만 상대 모듈 경로를 방금 추출한 실제 JS 바이트에 연결합니다.
+    const mapped=example.replace('./'+name,url);
+    const docs=await Promise.all([load(one('html'),'srcdoc',h),load(one('module'),'srcdoc',mapped)]);
+    const roots=docs.map(root);
+    for(const r of roots){
+      const avatar=r.getElementById('avatar');
+      avatar.style.cssText='width:230px;height:230px';
+      assert(r.querySelector('.chamber') && r.getElementById('settings'),'missing player');
+      assert(r.getElementById('live').textContent==='PAUSED','paused badge');
+      assert(r.getElementById('speed').value==='1.3'&&r.getElementById('custom').value==='#ff8460','settings');
+      assert(r.querySelector('[data-motion][aria-pressed=true]').textContent===find('[data-motion][aria-pressed=true]').textContent,'motion');
+    }
+    await frame();await frame();
+    for(const r of roots){
+      const canvas=r.getElementById('avatar');
+      const actual=pixels(canvas);
+      const error=distance(expected,actual);
+      const noise=distance(actual,pixels(canvas));
+      repeat=Math.max(noise,repeat);
+      worst=Math.max(worst,error);
+      assert(error<.05,'mean RGB delta '+error.toFixed(5)+' repeat '+noise.toFixed(5));
+      same++;
+      r.getElementById('play').click();
+      assert(r.getElementById('live').textContent==='LIVE','resume');
+      r.querySelector('[data-mode="speaking"]').click();
+      r.querySelector('[data-motion="2"]').click();
+      assert(r.querySelector('[data-mode="speaking"]').getAttribute('aria-pressed')==='true','change mode');
+      assert(r.querySelector('[data-motion="2"]').getAttribute('aria-pressed')==='true','change motion');
+      controls++;
+    }
+    await frame();await frame();await frame();
+    for(const r of roots)assert(distance(expected,pixels(r.getElementById('avatar')))>.05,'animation stalled');
+    li.textContent=tile.innerText.replaceAll('\n',' ')+' · PASS';success++;
+  } catch (e) {
+    errors.push(tile.innerText+' '+e.message);
+    li.textContent=errors.at(-1);
+  } finally{
+    if(url)URL.revokeObjectURL(url);
+    if(find('#source').open)click('#source [data-close]');
+    await frame();
+  }
+  one('summary').textContent='정지 화면 통과 '+same+' / 제어판 동작 '+controls+' / 최대 평균 RGB 차이 '+worst.toFixed(5)+' / 재측정 차이 '+repeat.toFixed(5);
+}
+message.textContent=success+' / '+cases.length+' · '+(errors.length?errors[0]:'PASS');
+</script>
+</html>

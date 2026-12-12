@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FENNEC · Avatar Lab</title>
+<style>html{color-scheme:dark}body{margin:0;min-height:100vh;min-height:100dvh;background:#060b12;display:grid;align-items:center;justify-items:center}#player{width:min(96%,1500px);margin:2vh auto}</style>
+</head>
+<body>
+<div id="player"></div>
+<script type="module">
+import { mountPlayer, mountAvatar, motionLabels } from './fennec.mjs';
+// 버튼이 있는 플레이어를 연결합니다. 설정은 같은 시점에 저장한 모듈에 있습니다.
+const avatar = mountPlayer(document.getElementById('player'));
+// 캔버스만 필요한 경우 위 한 줄을 다음으로 교체하고 canvas 요소를 준비하세요.
+// const avatar = mountAvatar(document.querySelector('canvas'));
+// avatar.set({mode:'speaking',level:0.8}); // level 0~1, 자동 반응으로 복귀할 때 null
+// avatar.set({mode:'writing',motion:2,level:null}); // 수염 점찍기
+// avatar.set({labels:true,layers:{inputs:0.5,state:0.6,outputs:1}});
+// avatar.set({speed:1.2,color:'#6efbcd'});
+// avatar.pause(); avatar.play(); avatar.resetView();
+// await avatar.connectMic(); avatar.disconnectMic(); // 브라우저 권한 필요
+// avatar.destroy(); // 화면에서 제거할 때 호출
+</script>
+</body>
+</html>

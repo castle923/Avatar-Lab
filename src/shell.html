@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Avatar Lab · AI 데이터 아바타 저장소</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23081823' stroke='%2358eeee'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%2358eeee'/%3E%3C/svg%3E">
+<style>/*CSS*/</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true"><defs><!--icons--></defs></svg>
+<header>
+  <div class="wrap bar">
+    <div class="logo">
+      <svg viewBox="0 0 38 40" width="36" height="38" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 2 35 11V29L19 38 3 29V11Z"/>
+        <path d="M3 11 19 20 35 11M19 20V38M10 15V25L19 30 28 25V15L19 10Z"/>
+      </svg>
+      <b>AVATAR <em>LAB</em></b>
+    </div>
+    <div class="tagline">AI 데이터 아바타 저장소</div>
+    <div class="status"><i></i>SYSTEM ONLINE</div>
+    <button class="guide outline" id="guide"><i data-i="BookOpen"></i>사용 가이드</button>
+  </div>
+</header>
+<main class="wrap">
+  <section class="workspace">
+    <section class="stage" id="stage" aria-label="실험실 캡슐 미리보기">
+      <div class="chamber"></div>
+      <div class="bloom"></div>
+      <div class="screen" id="screen"><canvas id="hero" width="500" height="500" aria-label="드래그로 아바타 회전"></canvas></div>
+      <div class="ruler l"></div><div class="ruler r"></div>
+      <div class="live" id="live"><i></i><b>LIVE</b></div>
+      <button class="glass expand" id="expand" title="크게 보기" aria-label="크게 보기"><i data-i="Maximize"></i></button>
+      <button class="shift prev" id="prev" title="이전 아바타" aria-label="이전 아바타"><i data-i="ChevronLeft"></i></button>
+      <button class="shift next" id="next" title="다음 아바타" aria-label="다음 아바타"><i data-i="ChevronRight"></i></button>
+      <div class="transport">
+        <button id="play" class="glass" title="일시 정지" aria-label="일시 정지"><i data-i="Pause"></i></button>
+        <button id="home" class="glass" title="회전 초기화" aria-label="회전 초기화"><i data-i="RotateCcw"></i></button>
+        <button id="signals" class="glass" title="데이터 경로 표시" aria-label="데이터 경로 표시" aria-pressed="false"><i data-i="Waypoints"></i></button>
+      </div>
+      <span class="hint"><i data-i="Orbit"></i>드래그하여 회전</span>
+      <div class="bigName" id="bigName"></div>
+    </section>
+    <section class="settings" aria-label="모델 설정">
+      <div class="upper">
+        <div class="cap"><span class="ticks"></span><span id="capId">CAPSULE 01</span></div>
+        <button id="favorite" class="iconbtn" aria-label="즐겨찾기에 추가" title="즐겨찾기에 추가" aria-pressed="false"><i data-i="Star"></i></button>
+      </div>
+      <div class="identity" aria-live="polite" aria-atomic="true">
+        <h1 id="name">K.A.R.A</h1><p id="description"></p>
+      </div>
+      <div class="tune">
+        <section>
+          <div class="row"><h2>반응 상태</h2>
+            <button id="mic" aria-pressed="false" title="마이크 음량으로 반응하기"><i data-i="Mic"></i><span>마이크 연결</span></button>
+          </div>
+          <div class="modes" role="group" aria-label="아바타 반응 상태">
+            <button data-mode="idle"><i data-i="CircleDot"></i>대기</button>
+            <button data-mode="listening"><i data-i="AudioLines"></i>듣기</button>
+            <button data-mode="thinking"><i data-i="BrainCircuit"></i>생각</button>
+            <button data-mode="speaking"><i data-i="Speech"></i>말하기</button>
+            <button data-mode="writing"><i data-i="PenLine"></i>글 작성</button>
+          </div>
+          <div class="motion" role="group" aria-label="상태별 모션 선택">
+            <span>모션</span>
+            <button data-motion="1"></button>
+            <button data-motion="2"></button>
+            <button data-motion="3"></button>
+          </div>
+        </section>
+        <section class="colorblock">
+          <div class="row"><h2>발광 색상</h2><div class="resetTools"><button id="reelColor" title="영상에서 본 색상으로 변경">릴스 색상</button><button id="restore" title="이 모델의 기본 설정 복원"><i data-i="RotateCcw"></i>초기화</button></div></div>
+          <div class="row palette">
+            <div id="swatches" role="group" aria-label="발광 색상 선택"></div>
+            <label class="picker" title="색상 직접 선택"><i data-i="Pipette"></i><span id="hex"></span><input type="color" id="custom" aria-label="사용자 지정 색상"></label>
+          </div>
+        </section>
+        <section class="rate">
+          <div class="row"><label for="speed">동작 속도</label><output id="rate" for="speed">1.0×</output></div>
+          <input type="range" min="0.2" max="2" value="1" step="0.1" id="speed">
+        </section>
+      </div>
+      <div class="actions">
+        <button class="primary" id="getCode"><i data-i="CodeXml"></i>코드 가져오기</button>
+        <button class="outline download" id="download" aria-label="단독 HTML 다운로드" title="단독 HTML 다운로드"><i data-i="Download"></i></button>
+      </div>
+    </section>
+  </section>
+  <section class="library">
+    <div class="row libtop">
+      <h2><i data-i="Layers"></i>모델 라이브러리 <span id="count">30</span></h2>
+      <div class="libtools">
+        <button id="added" title="19~30번 새 모델만 보기" aria-pressed="false"><i data-i="Sparkles"></i>신규 12</button>
+        <button id="stars" title="즐겨찾기만 보기" aria-pressed="false"><i data-i="Star"></i>즐겨찾기</button>
+        <button id="grid" aria-pressed="false"><i data-i="LayoutGrid"></i>전체 보기</button>
+        <div class="paging"><button id="rewind" class="outline" title="앞 목록" aria-label="앞 목록"><i data-i="ChevronLeft"></i></button><button class="outline" id="forward" title="뒤 목록" aria-label="뒤 목록"><i data-i="ChevronRight"></i></button></div>
+      </div>
+    </div>
+    <div class="rail" id="rail"></div>
+    <div class="empty" id="empty" hidden><i data-i="Star"></i>모델 이름 옆의 별을 누르면 여기에 모아 볼 수 있습니다. <button id="resetFilter">모든 모델 보기</button></div>
+  </section>
+</main>
+<dialog id="source" aria-labelledby="srcTitle">
+  <div class="dialoghead">
+    <div><div class="cap" id="srcId"></div><h2 id="srcTitle"></h2></div>
+    <button data-close class="iconbtn" title="닫기" aria-label="닫기"><i data-i="X"></i></button>
+  </div>
+  <div class="choices">
+    <button data-type="html">단독 HTML</button><button data-type="js">JS 모듈</button><button data-type="use">연결 예제</button><button data-type="preview">실행 미리보기</button>
+  </div>
+  <div class="export-options">
+    <label><input type="checkbox" id="capsule" checked>캡슐 배경과 제어판 포함</label>
+    <label><input type="checkbox" id="autoMic">마이크 자동 연결</label>
+    <span id="savedView"></span>
+  </div>
+  <p id="micNote" hidden>재생 시 마이크 연결을 시도합니다. 브라우저에서 권한을 허용해야 하며, 미리보기에서는 자동으로 연결하지 않습니다.</p>
+  <p id="instructions"></p>
+  <iframe id="standalone" title="내보낸 HTML 미리보기" hidden></iframe>
+  <div class="codewrap">
+    <div class="row filename"><span id="filename"></span><span id="lines"></span></div>
+    <pre tabindex="0"><code id="code"></code></pre>
+  </div>
+  <div class="actions"><button class="outline" id="saveCode"><i data-i="Download"></i>파일 저장</button><button id="copy" class="primary"><i data-i="Copy"></i>코드 복사</button></div>
+  <div class="result" role="status"></div>
+</dialog>
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="dialoghead">
+    <h2 id="helpTitle">아바타 사용 가이드</h2>
+    <button data-close class="iconbtn" title="닫기" aria-label="닫기"><i data-i="X"></i></button>
+  </div>
+  <ol>
+    <li><b>캡슐 선택</b><p>라이브러리에서 모델을 고르세요. 좌우 방향키로도 넘길 수 있습니다. 드래그로 회전하고 별을 눌러 즐겨찾기에 모아 보세요. 기기에서 동작 줄이기가 켜져 있으면 재생 버튼을 눌러 시작하세요.</p></li>
+    <li><b>상태와 모션</b><p>상태를 고르면 모델에 맞는 모션 3개가 나타납니다. 좌우 방향키로 모델을 바꿔 같은 상태를 비교해 보세요. 모션은 모델과 상태별로 기억합니다. 글 작성은 입력 중임을 나타냅니다.</p></li>
+    <li><b>신호 확인</b><p>기본 신호는 시뮬레이션입니다. 캡슐 왼쪽 아래의 연결점 버튼으로 일곱 처리 단계를 표시합니다. 마이크를 연결하면 브라우저 안에서 음량만 측정하며 녹음하거나 전송하지 않습니다.</p></li>
+    <li><b>코드 가져오기</b><p>창을 여는 순간의 모션 진행 위치와 회전 각도, 재생 또는 일시 정지 상태까지 저장합니다. 캡슐 배경과 제어판을 제외하려면 체크를 해제하세요. 마이크 사용 중에는 자동 연결이 선택됩니다. 브라우저에서 권한을 허용해야 합니다. JS 모듈과 연결 예제는 함께 저장해 웹 서버에서 여세요.</p></li>
+    <li><b>AI와 연결하기</b><p>외부 AI의 이벤트에 맞춰 <code>avatar.set({mode:'speaking', level:0.7})</code>처럼 상태와 음량을 전달하세요. 연결 예제에서 단계별 신호도 바꿀 수 있습니다.</p></li>
+  </ol>
+  <div class="credit">01~18번은 <a href="https://www.instagram.com/reel/DfUXP2LSU_-/" rel="noopener noreferrer" target="_blank">@tonythetechie 릴스 <i data-i="ArrowUpRight"></i></a>를 참고해 구현했고, 19~30번은 이 저장소를 위해 새로 디자인했습니다. 원작자의 소스와 AI 가중치는 포함하지 않습니다.</div>
+</dialog>
+<div id="notice" role="status"></div>
+<script>/*JS*/</script>
+</body>
+</html>
